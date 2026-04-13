@@ -27,22 +27,24 @@ describe('WaveEffect', () => {
     });
 
     describe('updateWaves', () => {
+        const rgbColor = { r: 18, g: 52, b: 86 }; // Matching #123456
+
         test('should update wave properties', () => {
             const initialRadius = waves[0].radius;
             const initialOpacity = waves[0].opacity;
-            const updatedWaves = updateWaves(mockCtx, waves, { width: 800, height: 600 }, { color: '#123456', lineThickness: 2 });
+            const updatedWaves = updateWaves(mockCtx, waves, { width: 800, height: 600 }, { color: '#123456', lineThickness: 2 }, rgbColor);
             expect(updatedWaves[0].radius).toBeGreaterThan(initialRadius);
             expect(updatedWaves[0].opacity).toBeLessThan(initialOpacity);
         });
 
         test('should use correct color format', () => {
             const color = '#123456';
-            updateWaves(mockCtx, waves, { width: 800, height: 600 }, { color, lineThickness: 2 });
+            updateWaves(mockCtx, waves, { width: 800, height: 600 }, { color, lineThickness: 2 }, rgbColor);
             expect(mockCtx._strokeStyle).toMatch(/^rgba\(18,\s*52,\s*86,\s*0\.\d+\)$/);
         });
 
         test('should draw wave path', () => {
-            updateWaves(mockCtx, waves, { width: 800, height: 600 }, { color: '#123456', lineThickness: 2 });
+            updateWaves(mockCtx, waves, { width: 800, height: 600 }, { color: '#123456', lineThickness: 2 }, rgbColor);
             expect(mockCtx.beginPath).toHaveBeenCalled();
             expect(mockCtx.arc).toHaveBeenCalledWith(400, 300, expect.any(Number), 0, Math.PI * 2);
             expect(mockCtx.stroke).toHaveBeenCalled();
