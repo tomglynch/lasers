@@ -39,10 +39,27 @@ export function generateRandomColor() {
  */
 export function updateCycleColor(settings) {
     if (settings.colorMode === 'cycle') {
-        const newHue = (settings.colorHue + settings.colorCycleSpeed * 0.1) % 360;
-        return hslToHex(newHue, settings.colorSaturation, settings.colorLightness);
+        settings.colorHue = (settings.colorHue + settings.colorCycleSpeed * 0.1) % 360;
+        return hslToHex(settings.colorHue, settings.colorSaturation, settings.colorLightness);
     }
     return settings.color;
+}
+
+/**
+ * Convert hex color to RGB object
+ * @param {string} hex - Hexadecimal color string
+ * @returns {{r: number, g: number, b: number}} RGB color values
+ */
+export function hexToRgb(hex) {
+    // Handle short format (#abc)
+    if (hex.length === 4) {
+        hex = '#' + hex[1] + hex[1] + hex[2] + hex[2] + hex[3] + hex[3];
+    }
+    return {
+        r: parseInt(hex.substr(1, 2), 16),
+        g: parseInt(hex.substr(3, 2), 16),
+        b: parseInt(hex.substr(5, 2), 16)
+    };
 }
 
 /**

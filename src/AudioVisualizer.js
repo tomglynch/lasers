@@ -3,7 +3,7 @@
  */
 
 import { initializeAudio, detectBeat, setupAudioInput } from './utils/AudioUtils.js';
-import { updateCycleColor } from './utils/ColorUtils.js';
+import { updateCycleColor, hexToRgb } from './utils/ColorUtils.js';
 import { drawRadialLines } from './patterns/RadialPattern.js';
 import { drawHorizontalLines } from './patterns/HorizontalPattern.js';
 import { drawOvals } from './patterns/OvalPattern.js';
@@ -21,6 +21,13 @@ import {
 } from './Settings.js';
 
 export class AudioVisualizer {
+    /**
+     * Update the cached RGB color from the current hex color
+     */
+    refreshColor() {
+        this.rgbColor = hexToRgb(this.settings.color);
+    }
+
     constructor() {
         this.canvas = document.getElementById('canvas');
         this.ctx = this.canvas.getContext('2d');
@@ -56,6 +63,7 @@ export class AudioVisualizer {
         
         // Load settings
         this.settings = loadSettings();
+        this.refreshColor();
         
         this.setupCanvas();
         this.setupEventListeners();
@@ -197,6 +205,7 @@ export class AudioVisualizer {
         // Update color if needed
         if (this.settings.colorMode === 'cycle') {
             this.settings.color = updateCycleColor(this.settings);
+            this.refreshColor();
         }
         
         // Clear canvas with fade effect
@@ -221,12 +230,12 @@ export class AudioVisualizer {
         // Draw additional effects
         if (this.settings.wavesEnabled) {
             if (beat) this.waves.push(createWave());
-            this.waves = updateWaves(this.ctx, this.waves, dimensions, this.settings);
+            this.waves = updateWaves(this.ctx, this.waves, dimensions, this.settings, this.rgbColor);
         }
         
         if (this.settings.particlesEnabled) {
             if (beat) this.particles.push(...createParticles(dimensions, this.settings));
-            this.particles = updateParticles(this.ctx, this.particles, this.settings);
+            this.particles = updateParticles(this.ctx, this.particles, this.settings, this.rgbColor);
         }
         
         // if (this.settings.frequencyBarsEnabled) {
@@ -261,6 +270,7 @@ export class AudioVisualizer {
         window.addEventListener('storage', (e) => {
             if (e.key === 'visualizerSettings') {
                 this.settings = JSON.parse(e.newValue);
+                this.refreshColor();
                 
                 // Update UI if we're on the settings page
                 if (window.location.pathname === '/settings') {
@@ -503,10 +513,12 @@ export class AudioVisualizer {
 
     saveSettings() {
         saveSettings(this.settings);
+        this.refreshColor();
     }
 
     loadSavedSettings() {
         this.settings = loadSettings();
+        this.refreshColor();
         this.updateUIFromSettings();
     }
 
@@ -516,6 +528,7 @@ export class AudioVisualizer {
 
     loadPreset(presetName) {
         this.settings = loadPreset(presetName);
+        this.refreshColor();
         this.updateUIFromSettings();
     }
 
@@ -530,7 +543,7 @@ export class AudioVisualizer {
                 height: this.canvas.height
             }, this.settings));
         }
-        this.particles = updateParticles(this.ctx, this.particles, this.settings);
+        this.particles = updateParticles(this.ctx, this.particles, this.settings, this.rgbColor);
     }
 
     updateWaves(beat) {
@@ -540,7 +553,7 @@ export class AudioVisualizer {
         this.waves = updateWaves(this.ctx, this.waves, {
             width: this.canvas.width,
             height: this.canvas.height
-        }, this.settings);
+        }, this.settings, this.rgbColor);
     }
 
     drawFrequencyBars() {
@@ -670,6 +683,8 @@ export class AudioVisualizer {
                 }
             }
             
+            this.refreshColor();
+
             // Update UI and save settings
             this.updateUIFromSettings();
             this.saveSettings();
@@ -716,6 +731,7 @@ export class AudioVisualizer {
         this.settings.verticalMovement = Math.random() < 0.7 ? 'updown' : 'none';
         
         // Save and update UI
+        this.refreshColor();
         this.updateUIFromSettings();
         this.saveSettings();
     }

@@ -19,9 +19,11 @@ export function createWave() {
  * @param {Array} waves - Array of wave objects
  * @param {Object} dimensions - Canvas dimensions
  * @param {Object} settings - Visualization settings
+ * @param {Object} rgbColor - Cached RGB color values {r, g, b}
  * @returns {Array} Updated array of waves
  */
-export function updateWaves(ctx, waves, dimensions, settings) {
+export function updateWaves(ctx, waves, dimensions, settings, rgbColor) {
+    const { r, g, b } = rgbColor;
     return waves.filter(wave => {
         wave.radius += 5;
         wave.opacity -= 0.02;
@@ -30,10 +32,7 @@ export function updateWaves(ctx, waves, dimensions, settings) {
             ctx.beginPath();
             ctx.arc(dimensions.width / 2, dimensions.height / 2, wave.radius, 0, Math.PI * 2);
             ctx.lineWidth = settings.lineThickness;
-            ctx.strokeStyle = `rgba(${parseInt(settings.color.substr(1,2), 16)}, 
-                                   ${parseInt(settings.color.substr(3,2), 16)}, 
-                                   ${parseInt(settings.color.substr(5,2), 16)}, 
-                                   ${wave.opacity})`;
+            ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${wave.opacity})`;
             ctx.stroke();
             return true;
         }
